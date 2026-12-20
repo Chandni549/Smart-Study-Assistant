@@ -354,5 +354,16 @@
             }
         }
     </script>
+<script>
+function fixHeight() {
+  var h = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+  document.documentElement.style.setProperty('--app-height', h + 'px');
+}
+fixHeight();
+window.addEventListener('resize', fixHeight);
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fixHeight);
+}
+</script>
 </body>
 </html>
