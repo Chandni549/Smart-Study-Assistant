@@ -662,3 +662,8 @@ body {
         padding-bottom: env(safe-area-inset-bottom);
     }
 }
+:root { --app-height: 100dvh; }
+body, .app-container { height: var(--app-height) !important; }
+.main-content { min-height: 0; overflow: hidden; }
+.chat-area { min-height: 0; flex: 1 1 0; overflow-y: auto; }
+.topbar, .study-tools, .input-container { flex-shrink: 0; }
