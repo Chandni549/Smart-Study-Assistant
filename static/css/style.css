@@ -9,7 +9,14 @@ body {
     background: #0b0f19;
     color: #ffffff;
     height: 100vh;
+    height: 100dvh;
     overflow: hidden;
+}
+
+.app-container {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
 }
 
 .app-container {
@@ -640,4 +647,18 @@ body {
     padding: 10px 16px;
     border-radius: 8px;
     cursor: pointer;
+}
+/* Mobile input fix */
+@media (max-width: 700px) {
+    .main-content {
+        padding-bottom: 10px;
+    }
+    .input-container {
+        margin-bottom: 0;
+        padding-bottom: calc(10px + env(safe-area-inset-bottom));
+        flex-shrink: 0;
+    }
+    .disclaimer {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
 }
