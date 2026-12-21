@@ -188,39 +188,39 @@ def chat():
     conn.commit()
     conn.close()
     # Agar is chat ke liye PDF hai, to usko Gemini ko de do - Yahi RAG hai!
-        pdf_text = pdf_store.get(chat_id, "")
-        history = rows[-6:]
-        contents = [
-            {"role": "user" if role == "user" else "model", "parts": [{"text": content}]}
-            for role, content in history[:-1]
-        ]
-        if pdf_text:
-            last_prompt = f"Tum Padhai Dost ho. Sirf is PDF ke text se jawab do. Agar jawab PDF me nahi hai to bol do 'Ye PDF me nahi hai'.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
-        else:
-            last_prompt = question
-        contents.append({"role": "user", "parts": [{"text": last_prompt}]})
-        try:
-            response = client.models.generate_content(
-                model="gemini-2.5-flash",
-                contents=contents
-            )
-            answer = response.text or "No response received."
-            conn = sqlite3.connect(DB)
-            conn.execute(
-                "INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)",
-                (chat_id, "assistant", answer)
-            )
-            conn.commit()
-            conn.close()
-            return jsonify({
-                "chat_id": chat_id,
-                "reply": answer
-            })
-        except Exception as e:
-            app.logger.exception("Gemini API error")
-            return jsonify({
-                "error": "AI response failed. Please check your API configuration."
-            }), 500
+    pdf_text = pdf_store.get(chat_id, "")
+    history = rows[-6:]
+    contents = [
+        {"role": "user" if role == "user" else "model", "parts": [{"text": content}]}
+        for role, content in history[:-1]
+    ]
+    if pdf_text:
+        last_prompt = f"Tum Padhai Dost ho. Sirf is PDF ke text se jawab do. Agar jawab PDF me nahi hai to bol do 'Ye PDF me nahi hai'.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
+    else:
+        last_prompt = question
+    contents.append({"role": "user", "parts": [{"text": last_prompt}]})
+    try:
+        response = client.models.generate_content(
+            model="gemini-2.5-flash",
+            contents=contents
+        )
+        answer = response.text or "No response received."
+        conn = sqlite3.connect(DB)
+        conn.execute(
+            "INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)",
+            (chat_id, "assistant", answer)
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({
+            "chat_id": chat_id,
+            "reply": answer
+        })
+    except Exception as e:
+        app.logger.exception("Gemini API error")
+        return jsonify({
+            "error": "AI response failed. Please check your API configuration."
+        }), 500
 
 # Start server
 init_db()
