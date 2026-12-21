@@ -141,7 +141,7 @@ def upload_pdf():
         return jsonify({
             "success": True,
             "chat_id": chat_id,
-            "message": f"I have read the pdf! {num_pages} pages found. Now ask question from this pdf."
+            "message": f"I have read the pdf! {num_pages} pages, {len(text)} letters mile. Now ask question from this pdf."
         })
     except Exception as e:
         app.logger.exception("PDF error")
