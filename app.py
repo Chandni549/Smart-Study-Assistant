@@ -202,39 +202,39 @@ def chat():
     
     if pdf_text.strip() or pdf_bytes_store:
                     last_prompt = f"Tum Padhai Dost ho, ek achhe teacher ki tarah samjhao. Neeche PDF ka text diya hai, usi ko base bana ke sawal ka jawab apne shabdo me easy Hinglish me samjhao, example bhi do. Agar sawal ka jawab PDF me seedha nahi hai lekin topic usi se juda hai, to PDF se jod ke samjha do. Sirf tab bolo 'Ye PDF me nahi hai' jab sawal PDF se bilkul alag ho.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
-    else:
+        else:
         last_prompt = question
-        contents.append({"role": "user", "parts": [{"text": last_prompt}]})
-        pdf_b64 = next(iter(pdf_bytes_store.values()), "")
-        if pdf_b64:
-            contents[-1]["parts"].insert(0, {"inline_data": {"mime_type": "application/pdf", "data": pdf_b64}})
-        answer = None
-        last_error = None
-        for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]:
-            try:
-                response = client.models.generate_content(
-                    model=model_name,
-                    contents=contents
-                )
-                answer = response.text or "No response received."
-                break
-            except Exception as e:
-                last_error = e
-                app.logger.exception(f"Gemini API error ({model_name})")
+    contents.append({"role": "user", "parts": [{"text": last_prompt}]})
+    pdf_b64 = next(iter(pdf_bytes_store.values()), "")
+    if pdf_b64:
+        contents[-1]["parts"].insert(0, {"inline_data": {"mime_type": "application/pdf", "data": pdf_b64}})
+    answer = None
+    last_error = None
+    for model_name in ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]:
         try:
-            if answer is None:
-                raise last_error
-                conn = sqlite3.connect(DB)
-                conn.execute(
-                    "INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)",
-                    (chat_id, "assistant", answer)
-                )
-                conn.commit()
-                conn.close()
-                return jsonify({
-                "chat_id": chat_id,
-                "reply": answer
-            })
+            response = client.models.generate_content(
+                model=model_name,
+                contents=contents
+            )
+            answer = response.text or "No response received."
+            break
+        except Exception as e:
+            last_error = e
+            app.logger.exception(f"Gemini API error ({model_name})")
+    try:
+        if answer is None:
+            raise last_error
+        conn = sqlite3.connect(DB)
+        conn.execute(
+            "INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)",
+            (chat_id, "assistant", answer)
+        )
+        conn.commit()
+        conn.close()
+        return jsonify({
+            "chat_id": chat_id,
+            "reply": answer
+        })
     except Exception as e:
         app.logger.exception("Gemini API error")
         return jsonify({
