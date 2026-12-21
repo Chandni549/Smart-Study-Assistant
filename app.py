@@ -189,19 +189,19 @@ def chat():
     conn.close()
     # Agar is chat ke liye PDF hai, to usko Gemini ko de do - Yahi RAG hai!
         pdf_text = pdf_store.get(chat_id, "")
-    history = rows[-6:]
-    contents = [
-        {"role": "user" if role == "user" else "model", "parts": [{"text": content}]}
-        for role, content in history[:-1]
-    ]
-    if pdf_text:
-        last_prompt = f"Tum Padhai Dost ho. Sirf is PDF ke text se jawab do. Agar jawab PDF me nahi hai to bol do 'Ye PDF me nahi hai'.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
-    else:
-        last_prompt = question
-    contents.append({"role": "user", "parts": [{"text": last_prompt}]})
+        history = rows[-6:]
+        contents = [
+            {"role": "user" if role == "user" else "model", "parts": [{"text": content}]}
+            for role, content in history[:-1]
+        ]
+        if pdf_text:
+            last_prompt = f"Tum Padhai Dost ho. Sirf is PDF ke text se jawab do. Agar jawab PDF me nahi hai to bol do 'Ye PDF me nahi hai'.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
+        else:
+            last_prompt = question
+        contents.append({"role": "user", "parts": [{"text": last_prompt}]})
     try:
         response = client.models.generate_content(
-            model="gemini-3.8-flash",
+            model="gemini-2.5-flash",
             contents=contents
         )
         answer = response.text or "No response received."
