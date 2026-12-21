@@ -4,6 +4,7 @@ from dotenv import load_dotenv
 import os
 import sqlite3
 import uuid
+import base64
 import fitz  # PDF padhne ke liye
 
 # Environment setup
@@ -22,6 +23,7 @@ client = genai.Client(api_key=api_key)
 DB = "database.db"
 # PDF ka text yaha save rahega - har chat ke liye alag
 pdf_store = {}
+pdf_bytes_store = {}
 
 # Database setup
 def init_db():
@@ -135,6 +137,9 @@ def upload_pdf():
             if len(text) > 15000:
                 break
         doc.close()
+        
+        pdf_bytes_store.clear()
+        pdf_bytes_store[chat_id] = base64.b64encode(pdf_bytes).decode()
         del pdf_bytes
         pdf_store.clear()
         pdf_store[chat_id] = text[:15000]
@@ -194,11 +199,15 @@ def chat():
         {"role": "user" if role == "user" else "model", "parts": [{"text": content}]}
         for role, content in history[:-1]
     ]
-    if pdf_text:
+    
+    if pdf_text.strip() or pdf_bytes_store:
                     last_prompt = f"Tum Padhai Dost ho, ek achhe teacher ki tarah samjhao. Neeche PDF ka text diya hai, usi ko base bana ke sawal ka jawab apne shabdo me easy Hinglish me samjhao, example bhi do. Agar sawal ka jawab PDF me seedha nahi hai lekin topic usi se juda hai, to PDF se jod ke samjha do. Sirf tab bolo 'Ye PDF me nahi hai' jab sawal PDF se bilkul alag ho.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
     else:
         last_prompt = question
     contents.append({"role": "user", "parts": [{"text": last_prompt}]})
+    pdf_b64 = next(iter(pdf_bytes_store.values()), "")
+    if pdf_b64:
+            contents[-1]["parts"].insert(0, {"inline_data": {"mime_type": "application/pdf", "data": pdf_b64}})
     try:
         response = client.models.generate_content(
             model="gemini-3.5-flash-lite",
