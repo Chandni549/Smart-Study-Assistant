@@ -188,7 +188,7 @@ def chat():
     conn.commit()
     conn.close()
     # Agar is chat ke liye PDF hai, to usko Gemini ko de do - Yahi RAG hai!
-    pdf_text = pdf_store.get(chat_id, "")
+    pdf_text = pdf_store.get(chat_id, "")or next(iter(pdf_store.values()), "")
     history = rows[-6:]
     contents = [
         {"role": "user" if role == "user" else "model", "parts": [{"text": content}]}
