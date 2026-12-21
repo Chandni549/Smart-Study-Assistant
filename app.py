@@ -199,28 +199,28 @@ def chat():
         else:
             last_prompt = question
         contents.append({"role": "user", "parts": [{"text": last_prompt}]})
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=contents
-        )
-        answer = response.text or "No response received."
-        conn = sqlite3.connect(DB)
-        conn.execute(
-            "INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)",
-            (chat_id, "assistant", answer)
-        )
-        conn.commit()
-        conn.close()
-        return jsonify({
-            "chat_id": chat_id,
-            "reply": answer
-        })
-    except Exception as e:
-        app.logger.exception("Gemini API error")
-        return jsonify({
-            "error": "AI response failed. Please check your API configuration."
-        }), 500
+        try:
+            response = client.models.generate_content(
+                model="gemini-2.5-flash",
+                contents=contents
+            )
+            answer = response.text or "No response received."
+            conn = sqlite3.connect(DB)
+            conn.execute(
+                "INSERT INTO messages (chat_id, role, content) VALUES (?, ?, ?)",
+                (chat_id, "assistant", answer)
+            )
+            conn.commit()
+            conn.close()
+            return jsonify({
+                "chat_id": chat_id,
+                "reply": answer
+            })
+        except Exception as e:
+            app.logger.exception("Gemini API error")
+            return jsonify({
+                "error": "AI response failed. Please check your API configuration."
+            }), 500
 
 # Start server
 init_db()
