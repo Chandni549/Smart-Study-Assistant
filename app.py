@@ -195,7 +195,7 @@ def chat():
         for role, content in history[:-1]
     ]
     if pdf_text:
-        last_prompt = f"Tum Padhai Dost ho. Sirf is PDF ke text se jawab do. Agar jawab PDF me nahi hai to bol do 'Ye PDF me nahi hai'.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
+                    last_prompt = f"Tum Padhai Dost ho, ek achhe teacher ki tarah samjhao. Neeche PDF ka text diya hai, usi ko base bana ke sawal ka jawab apne shabdo me easy Hinglish me samjhao, example bhi do. Agar sawal ka jawab PDF me seedha nahi hai lekin topic usi se juda hai, to PDF se jod ke samjha do. Sirf tab bolo 'Ye PDF me nahi hai' jab sawal PDF se bilkul alag ho.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
     else:
         last_prompt = question
     contents.append({"role": "user", "parts": [{"text": last_prompt}]})
