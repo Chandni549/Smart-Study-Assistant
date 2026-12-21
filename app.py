@@ -202,7 +202,7 @@ def chat():
     
     if pdf_text.strip() or pdf_bytes_store:
                     last_prompt = f"Tum Padhai Dost ho, ek achhe teacher ki tarah samjhao. Neeche PDF ka text diya hai, usi ko base bana ke sawal ka jawab apne shabdo me easy Hinglish me samjhao, example bhi do. Agar sawal ka jawab PDF me seedha nahi hai lekin topic usi se juda hai, to PDF se jod ke samjha do. Sirf tab bolo 'Ye PDF me nahi hai' jab sawal PDF se bilkul alag ho.\n\nPDF ka text:\n{pdf_text}\n\nSawal: {question}"
-        else:
+    else:
         last_prompt = question
     contents.append({"role": "user", "parts": [{"text": last_prompt}]})
     pdf_b64 = next(iter(pdf_bytes_store.values()), "")
