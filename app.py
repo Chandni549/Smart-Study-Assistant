@@ -111,7 +111,6 @@ def pin_chat(chat_id):
     conn.commit()
     conn.close()
     return jsonify({"success": True, "is_pinned": new_val})
-
 # PDF Upload API - RAG ka pehla step
 @app.route("/api/upload", methods=["POST"])
 def upload_pdf():
@@ -123,12 +122,21 @@ def upload_pdf():
         return jsonify({"error": "File is empty"}), 400
     try:
         pdf_bytes = file.read()
+        if len(pdf_bytes) > 5 * 1024 * 1024:
+            return jsonify({"error": "PDF bahut badi hai. Please 5MB se chhoti PDF dalo."}), 400
         doc = fitz.open(stream=pdf_bytes, filetype="pdf")
+        num_pages = len(doc)
+        if num_pages > 15:
+            doc.close()
+            return jsonify({"error": f"Ye PDF {num_pages} page ki hai. Please 15 page tak ki PDF dalo, free server pe isse badi nahi chalegi."}), 400
         text = ""
         for page in doc:
             text += page.get_text() + "\n"
-        num_pages = len(doc)
+            if len(text) > 15000:
+                break
         doc.close()
+        del pdf_bytes
+        pdf_store.clear()
         pdf_store[chat_id] = text[:15000]
         return jsonify({
             "success": True,
@@ -136,7 +144,9 @@ def upload_pdf():
             "message": f"I have read the pdf! {num_pages} pages found. Now ask question from this pdf."
         })
     except Exception as e:
+        app.logger.exception("PDF error")
         return jsonify({"error": "I had trouble reading the pdf"}), 500
+
 
 # Main chatbot API
 @app.route("/api/chat", methods=["POST"])
