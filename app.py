@@ -201,7 +201,7 @@ def chat():
     contents.append({"role": "user", "parts": [{"text": last_prompt}]})
     try:
         response = client.models.generate_content(
-            model="gemini-2.5-flash",
+            model="gemini-3.5-flash-lite",
             contents=contents
         )
         answer = response.text or "No response received."
