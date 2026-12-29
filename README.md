@@ -2,6 +2,8 @@
 
 ### Your Personal AI-Powered Learning Companion
 
+**🌐 Live Demo:** https://smart-study-assistant-9ap2.onrender.com/
+
 Padhai Dost is an AI-powered web application designed to make learning easier, smarter, and more interactive. It helps students ask questions, understand difficult concepts, study from PDF documents, and generate learning materials using Artificial Intelligence.
 
 Built with Python, Flask, JavaScript, and Google's Gemini API, Padhai Dost brings multiple study features together in one user-friendly platform.
