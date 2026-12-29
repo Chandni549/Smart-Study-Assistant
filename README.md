@@ -108,12 +108,12 @@ Padhai-Dost/
 
 ### 1. Clone the Repository
 ```bash
-git clone <repository-link>
+git clone https://github.com/Chandni549/Smart-Study-Assistant.git
 ```
 
 ### 2. Open Project Directory
 ```bash
-cd Padhai-Dost
+cd Smart-Study-Assistant
 ```
 
 ### 3. Create a Virtual Environment
